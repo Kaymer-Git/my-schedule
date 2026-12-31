@@ -42,6 +42,11 @@ li time::before{content:"";display:inline-block;width:14px;height:14px;margin-ri
 li time.moon::before{background:none;box-shadow:inset -5px -2px 0 0 var(--night)}
 li span{overflow-wrap:anywhere;color:var(--event);font-weight:600}
 .past,.past span{color:var(--dim)}
+details{margin-top:32px;border-top:1px solid var(--line)}
+summary{padding:14px 0;font-weight:600;cursor:pointer}
+details p{margin:0 0 12px}#count{font-weight:600}
+textarea{display:block;width:100%;margin:4px 0 10px;padding:10px 12px;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--box);border:1.5px solid var(--edge);border-radius:8px;resize:vertical}
+.acts button{flex:1}#bkmsg{margin-top:12px;font-weight:500}
 #empty{color:var(--dim);margin:8px 0}
 #undo{position:fixed;left:16px;right:16px;bottom:20px;max-width:640px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--btn);color:var(--btnink);border-radius:10px}
 #undo button{color:inherit;border-color:currentColor}
@@ -61,7 +66,13 @@ li span{overflow-wrap:anywhere;color:var(--event);font-weight:600}
 <fieldset class="wide"><legend>Time</legend><select id="hr" aria-label="Hour"></select><select id="min" aria-label="Minute"></select><select id="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></fieldset>
 <div class="acts wide"><button id="save">Add</button><button type="button" id="del" hidden>Delete</button><button type="button" id="cancel" hidden>Cancel</button></div>
 </form><p id="msg" role="status"></p></header>
-<main><p id="empty">Loading your schedule…</p><div id="list"></div></main>
+<main><p id="empty">Loading your schedule…</p><div id="list"></div>
+<details id="bk"><summary>Backup and restore</summary>
+<p id="count"></p>
+<p>Copy a backup and paste it somewhere safe, such as your notes. To restore it, or to move your schedule to another browser or phone, paste it below. Restoring only adds events and never removes any.</p>
+<label for="text">Backup text<textarea id="text" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+<div class="acts"><button type="button" id="copy">Copy backup</button><button type="button" id="restore">Restore</button></div>
+<p id="bkmsg" role="status"></p></details></main>
 <div id="undo" role="status" hidden><span>Deleted</span><button type="button" id="undobtn">Undo</button></div>
 <script>
 {
@@ -115,6 +126,8 @@ function draw(){
   if(!loaded)return;
   const next=inOrder(items.filter(e=>!gone(e.at)));
   fill($('list'),next);
+  const past=items.length-next.length;
+  $('count').textContent=`Saved in this browser: ${next.length} on the list`+(past?`, ${past} hidden because they are over.`:'.');
   $('empty').hidden=!!next.length;$('empty').textContent='Nothing coming up. Add something above and it will be listed here in time order.';
 }
 function mode(id){
@@ -159,6 +172,31 @@ db={doc:path=>{const id=path.slice(7);return{
   set:async e=>put({...read(),[id]:e}),
   delete:async()=>{const all=read();delete all[id];put(all)}
 }}};
+const note=t=>$('bkmsg').textContent=t;
+$('copy').onclick=async()=>{
+  try{
+    const all=read(),n=Object.keys(all).length;
+    if(!n){note('There is nothing to back up yet.');return}
+    $('text').value=JSON.stringify({schedule:all});
+    try{await navigator.clipboard.writeText($('text').value);note(`Copied ${n} event${n>1?'s':''}. Now paste it somewhere safe.`)}
+    catch(e){$('text').focus();$('text').select();note('Copy the selected text above, then paste it somewhere safe.')}
+  }catch(e){note('This browser is blocking storage, so there is nothing to copy.')}
+};
+$('restore').onclick=()=>{
+  let from;
+  try{from=Object.entries(JSON.parse($('text').value.trim()).schedule)}catch(e){note('That is not a complete backup. Paste the whole text and try again.');return}
+  try{
+    const all=read();let added=0,had=0,bad=0;
+    for(const [id,e] of from){
+      if(!/^e[a-z0-9]+$/.test(id)||typeof e?.title!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.at)||isNaN(new Date(e.at)))bad++;
+      else if(Object.hasOwn(all,id))had++;
+      else{all[id]={title:e.title.slice(0,200),at:e.at};added++}
+    }
+    if(added)put(all);
+    $('text').value='';
+    note(`Added ${added}.`+(had?` ${had} already here.`:'')+(bad?` ${bad} could not be read.`:''));
+  }catch(e){note('That did not save. This browser may be blocking storage or out of space.')}
+};
 draw();reset();
 try{show()}catch(e){$('empty').textContent='This browser is blocking storage, so entries cannot be saved. Turn off private browsing and reopen this page.'}
 addEventListener('storage',e=>{if(e.key===KEY||e.key===null)show()});
