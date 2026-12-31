@@ -32,7 +32,10 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;b
 .acts{display:flex;gap:10px}#save{flex:1}
 :focus-visible{outline:3px solid var(--dim);outline-offset:2px}
 #msg{margin:12px 0 0;font-weight:500}#msg:empty{display:none}
-h2{font-size:20px;margin:24px 0 4px}main h2:first-child{margin-top:4px}
+h2{font-size:20px;margin:0 0 4px}
+section{margin:4px 0 24px}
+.now{--ink:#fff;--event:#fff;--dim:#c9ddff;--line:#ffffff40;--mark:#ffd766;--night:#d5deff;background:light-dark(#0b4fc9,#1f4796);color:var(--ink);padding:16px 16px 4px;border-radius:14px}
+.now h2{font-size:24px}.now li:last-child button{border-bottom:0}
 ul{list-style:none;margin:0;padding:0}
 li button{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:56px;padding:15px 0;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--line);border-radius:0}
 li time::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;border-radius:50%;vertical-align:-1px;background:var(--mark)}
@@ -100,7 +103,7 @@ function fill(box,rows){
   box.replaceChildren();let last,ul;const n=now();
   for(const e of rows){
     const d=e.at.slice(0,10);
-    if(d!==last){const h=document.createElement('h2');h.textContent=dayName(d);ul=document.createElement('ul');box.append(h,ul);last=d}
+    if(d!==last){const h=document.createElement('h2');h.textContent=dayName(d);ul=document.createElement('ul');const c=document.createElement('section');if(d===n.slice(0,10))c.className='now';c.append(h,ul);box.append(c);last=d}
     const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('time'),s=document.createElement('span');
     b.type='button';b.className=e.at<n?'past':'';t.dateTime=e.at;const hour=+e.at.slice(11,13);t.className=hour<6||hour>=18?'moon':'';
     t.textContent=new Date(e.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
