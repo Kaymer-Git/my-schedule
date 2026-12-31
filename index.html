@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#b8f5d0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12382a" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--ink:light-dark(#0c0d0c,#f3f7f4);--dim:light-dark(#5b625e,#9aa49e);--line:light-dark(#dfe4e1,#2a2f2c);--field:light-dark(#b8f5d0,#12382a);--box:light-dark(#fff,#0c0d0c);--edge:light-dark(#0c0d0c,#b8f5d0);--btn:light-dark(#0c0d0c,#b8f5d0);--btnink:light-dark(#fff,#0c0d0c)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--ink:light-dark(#0c0d0c,#f3f7f4);--dim:light-dark(#5b625e,#9aa49e);--line:light-dark(#dfe4e1,#2a2f2c);--field:light-dark(#b8f5d0,#12382a);--box:light-dark(#fff,#0c0d0c);--edge:light-dark(#0c0d0c,#b8f5d0);--event:light-dark(#00704a,#b8f5d0);--btn:light-dark(#0c0d0c,#b8f5d0);--btnink:light-dark(#fff,#0c0d0c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -30,8 +30,8 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;b
 h2{font-size:20px;margin:24px 0 4px}main h2:first-child{margin-top:4px}
 ul{list-style:none;margin:0;padding:0}
 li button{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:56px;padding:15px 0;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--line);border-radius:0}
-li span{overflow-wrap:anywhere}
-.past{color:var(--dim)}
+li span{overflow-wrap:anywhere;color:var(--event);font-weight:600}
+.past,.past span{color:var(--dim)}
 summary{min-height:44px;padding-top:10px;color:var(--dim);cursor:pointer}
 #empty{color:var(--dim);margin:8px 0}
 #undo{position:fixed;left:16px;right:16px;bottom:20px;max-width:640px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--btn);color:var(--btnink);border-radius:10px}
@@ -39,7 +39,7 @@ summary{min-height:44px;padding-top:10px;color:var(--dim);cursor:pointer}
 </style></head><body>
 <header><h1 id="head">My schedule</h1>
 <form id="form" novalidate>
-<label class="wide" for="title">What<input id="title" maxlength="200" required autocomplete="off" enterkeyhint="done"></label>
+<label class="wide" for="title">Event<input id="title" maxlength="200" required autocomplete="off" enterkeyhint="done"></label>
 <fieldset class="wide"><legend>Day</legend><select id="mon" aria-label="Month"></select><select id="dom" aria-label="Day of the month"></select><select id="yr" aria-label="Year"></select></fieldset>
 <fieldset class="wide"><legend>Time</legend><select id="hr" aria-label="Hour"></select><select id="min" aria-label="Minute"></select><select id="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></fieldset>
 <div class="acts wide"><button id="save">Add</button><button type="button" id="del" hidden>Delete</button><button type="button" id="cancel" hidden>Cancel</button></div>
@@ -113,7 +113,7 @@ async function write(fn){
 $('form').onsubmit=async ev=>{
   ev.preventDefault();
   const title=$('title').value.trim(),at=getDate()+'T'+getTime();
-  if(!title){say('Type what is happening first.');$('title').focus();return}
+  if(!title){say('Type the event first.');$('title').focus();return}
   if(!getTime()){say('Pick an hour first.');$('hr').focus();return}
   const id=editing||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   if(await write(()=>db.doc('events/'+id).set({title,at}))){reset();document.activeElement?.blur();say('Saved for '+dayName(at.slice(0,10))+'.')}
