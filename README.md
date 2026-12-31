@@ -1,6 +1,6 @@
 # My schedule
 
-A phone-friendly schedule that lists entries in time order.
+A phone-friendly schedule that lists entries in time order. Each entry disappears from the list 12 hours after its time.
 
 Open it at https://kaymer-git.github.io/my-schedule/ and add it to your home screen. No account is needed, and it works offline after the first visit.
 

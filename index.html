@@ -38,7 +38,6 @@ li time::before{content:"";display:inline-block;width:14px;height:14px;margin-ri
 li time.moon::before{background:none;box-shadow:inset -5px -2px 0 0 var(--night)}
 li span{overflow-wrap:anywhere;color:var(--event);font-weight:600}
 .past,.past span{color:var(--dim)}
-summary{min-height:44px;padding-top:10px;color:var(--dim);cursor:pointer}
 #empty{color:var(--dim);margin:8px 0}
 #undo{position:fixed;left:16px;right:16px;bottom:20px;max-width:640px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--btn);color:var(--btnink);border-radius:10px}
 #undo button{color:inherit;border-color:currentColor}
@@ -57,8 +56,7 @@ summary{min-height:44px;padding-top:10px;color:var(--dim);cursor:pointer}
 <fieldset class="wide"><legend>Time</legend><select id="hr" aria-label="Hour"></select><select id="min" aria-label="Minute"></select><select id="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></fieldset>
 <div class="acts wide"><button id="save">Add</button><button type="button" id="del" hidden>Delete</button><button type="button" id="cancel" hidden>Cancel</button></div>
 </form><p id="msg" role="status"></p></header>
-<main><p id="empty">Loading your schedule…</p><div id="list"></div>
-<details id="old" hidden><summary>Earlier days</summary><div id="oldlist"></div></details></main>
+<main><p id="empty">Loading your schedule…</p><div id="list"></div></main>
 <div id="undo" role="status" hidden><span>Deleted</span><button type="button" id="undobtn">Undo</button></div>
 <script>
 {
@@ -66,6 +64,8 @@ const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 // Entries hold local wall-clock time as "YYYY-MM-DDTHH:MM", so text order is time order.
 const day=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const now=()=>{const d=new Date();return `${day(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+// An event leaves the list 12 hours after its own time. It is hidden, not erased from storage.
+const KEEP=12*3600e3,gone=at=>new Date(at).getTime()+KEEP<=Date.now();
 const inOrder=a=>[...a].sort((x,y)=>x.at<y.at?-1:x.at>y.at?1:x.title.localeCompare(y.title)||(x.id<y.id?-1:1));
 // Own English pickers: the browser's date and time inputs always follow the browser's language.
 const opts=(id,rows)=>$(id).replaceChildren(...rows.map(([v,t])=>new Option(t,v)));
@@ -89,10 +89,10 @@ function setTime(s){const [h,m]=s?s.split(':'):['','00'];$('hr').value=h===''?''
 let db=null,items=[],loaded=false,editing=null,removed=null,timer,busy=false;
 const say=t=>$('msg').textContent=t;
 function dayName(s){
-  const d=new Date(s+'T12:00'),t=new Date(),m=new Date();m.setDate(m.getDate()+1);
+  const d=new Date(s+'T12:00'),t=new Date(),m=new Date(),y=new Date();m.setDate(m.getDate()+1);y.setDate(y.getDate()-1);
   const o={weekday:'short',month:'short',day:'numeric'};if(d.getFullYear()!==t.getFullYear())o.year='numeric';
   const f=d.toLocaleDateString('en-US',o);
-  return s===day(t)?'Today, '+f:s===day(m)?'Tomorrow, '+f:f;
+  return s===day(t)?'Today, '+f:s===day(m)?'Tomorrow, '+f:s===day(y)?'Yesterday, '+f:f;
 }
 function fill(box,rows){
   box.replaceChildren();let last,ul;const n=now();
@@ -107,8 +107,8 @@ function fill(box,rows){
 }
 function draw(){
   if(!loaded)return;
-  const s=inOrder(items),t=day(new Date()),old=s.filter(e=>e.at.slice(0,10)<t),next=s.filter(e=>e.at.slice(0,10)>=t);
-  fill($('list'),next);fill($('oldlist'),old);$('old').hidden=!old.length;
+  const next=inOrder(items.filter(e=>!gone(e.at)));
+  fill($('list'),next);
   $('empty').hidden=!!next.length;$('empty').textContent='Nothing coming up. Add something above and it will be listed here in time order.';
 }
 function mode(id){
@@ -128,6 +128,7 @@ $('form').onsubmit=async ev=>{
   const title=$('title').value.trim(),at=getDate()+'T'+getTime();
   if(!title){say('Type the event first.');$('title').focus();return}
   if(!getTime()){say('Pick an hour first.');$('hr').focus();return}
+  if(gone(at)){say('That time is more than 12 hours ago, so it would not show. Pick a later time.');return}
   const id=editing||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   if(await write(()=>db.doc('events/'+id).set({title,at}))){reset();document.activeElement?.blur();say('Saved for '+dayName(at.slice(0,10))+'.')}
 };
