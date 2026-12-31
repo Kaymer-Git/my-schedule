@@ -4,18 +4,22 @@
 <title>My schedule</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#b8f5d0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12382a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#b5dcff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#122a5e" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--ink:light-dark(#0c0d0c,#f3f7f4);--dim:light-dark(#5b625e,#9aa49e);--line:light-dark(#dfe4e1,#2a2f2c);--field:light-dark(#b8f5d0,#12382a);--box:light-dark(#fff,#0c0d0c);--edge:light-dark(#0c0d0c,#b8f5d0);--event:light-dark(#00704a,#b8f5d0);--btn:light-dark(#0c0d0c,#b8f5d0);--btnink:light-dark(#fff,#0c0d0c)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1226);--ink:light-dark(#0b1b33,#eef4ff);--dim:light-dark(#566378,#97a6c2);--line:light-dark(#d8e4f3,#22304f);--field:light-dark(#b5dcff,#122a5e);--box:light-dark(#fff,#0a1226);--edge:light-dark(#0b3f9e,#8fc1ff);--event:light-dark(#0a55d6,#8fc1ff);--btn:light-dark(#0b4fc9,#8fc1ff);--btnink:light-dark(#fff,#0a1226);
+--sun:light-dark(#ffd143,transparent);--moon:light-dark(transparent,#fbeeb8);--star:light-dark(transparent,#fff);--cloud:light-dark(#fff,#2b4a8a);--h1:light-dark(#7fbcf5,#1c3f86);--h2:light-dark(#3f8de6,#0f2450);--mark:light-dark(#f5b400,#ffd766);--night:light-dark(#4a62c4,#b9c6ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 header,main{padding:20px max(16px,calc(50vw - 320px))}
-header{background:var(--field)}
+header{position:relative;background:var(--field);padding-bottom:104px;overflow:hidden}
+header>*{position:relative}
+.sky{position:absolute;top:2px;right:max(8px,calc(50vw - 328px));width:200px;height:96px}
+.hills{position:absolute;left:0;bottom:-1px;width:100%;height:90px}
 h1,h2,time{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700}
-h1{font-size:34px;line-height:1.05;margin:0 0 16px}
+h1{font-size:34px;line-height:1.05;margin:20px 0 24px}
 form{display:grid;gap:10px}
 fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;margin:0;padding:0}
 label,legend{font-size:14px;font-weight:500}
@@ -29,7 +33,9 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;b
 #msg{margin:12px 0 0;font-weight:500}#msg:empty{display:none}
 h2{font-size:20px;margin:24px 0 4px}main h2:first-child{margin-top:4px}
 ul{list-style:none;margin:0;padding:0}
-li button{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:56px;padding:15px 0;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--line);border-radius:0}
+li button{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:56px;padding:15px 0;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--line);border-radius:0}
+li time::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;border-radius:50%;vertical-align:-1px;background:var(--mark)}
+li time.moon::before{background:none;box-shadow:inset -5px -2px 0 0 var(--night)}
 li span{overflow-wrap:anywhere;color:var(--event);font-weight:600}
 .past,.past span{color:var(--dim)}
 summary{min-height:44px;padding-top:10px;color:var(--dim);cursor:pointer}
@@ -37,7 +43,14 @@ summary{min-height:44px;padding-top:10px;color:var(--dim);cursor:pointer}
 #undo{position:fixed;left:16px;right:16px;bottom:20px;max-width:640px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--btn);color:var(--btnink);border-radius:10px}
 #undo button{color:inherit;border-color:currentColor}
 </style></head><body>
-<header><h1 id="head">My schedule</h1>
+<header><svg class="sky" viewBox="0 0 200 96" aria-hidden="true">
+<g style="fill:var(--sun)"><circle cx="150" cy="40" r="32" opacity=".35"/><circle cx="150" cy="40" r="23"/></g>
+<path style="fill:var(--moon)" d="M158 14a27 27 0 1 0 20 40 23 23 0 0 1-20-40z"/>
+<g style="fill:var(--star)"><circle cx="20" cy="22" r="1.8"/><circle cx="62" cy="10" r="1.3"/><circle cx="92" cy="34" r="2"/><circle cx="112" cy="12" r="1.4"/><circle cx="188" cy="16" r="1.6"/><circle cx="50" cy="44" r="1.3"/></g>
+<g style="fill:var(--cloud)"><path d="M104 74a11 11 0 0 1 2-22 17 17 0 0 1 32-3 13 13 0 0 1 20 9 8 8 0 0 1 0 16z"/><path d="M176 30a6 6 0 0 1 1-12 9 9 0 0 1 17-1 7 7 0 0 1 3 13z" opacity=".75"/></g></svg><svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+<path style="fill:var(--h1)" d="M0 46C50 10 96 14 146 40S250 66 300 30s76-20 100-6v66H0z"/>
+<path style="fill:var(--h2)" d="M0 62c60-26 110-8 170 6s130-34 230-14v36H0z"/>
+<path style="fill:var(--bg)" d="M0 82c70-16 140-10 210-3s130 2 190-7v18H0z"/></svg><h1 id="head">My schedule</h1>
 <form id="form" novalidate>
 <label class="wide" for="title">Event<input id="title" maxlength="200" required autocomplete="off" enterkeyhint="done"></label>
 <fieldset class="wide"><legend>Day</legend><select id="mon" aria-label="Month"></select><select id="dom" aria-label="Day of the month"></select><select id="yr" aria-label="Year"></select></fieldset>
@@ -87,7 +100,7 @@ function fill(box,rows){
     const d=e.at.slice(0,10);
     if(d!==last){const h=document.createElement('h2');h.textContent=dayName(d);ul=document.createElement('ul');box.append(h,ul);last=d}
     const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('time'),s=document.createElement('span');
-    b.type='button';b.className=e.at<n?'past':'';t.dateTime=e.at;
+    b.type='button';b.className=e.at<n?'past':'';t.dateTime=e.at;const hour=+e.at.slice(11,13);t.className=hour<6||hour>=18?'moon':'';
     t.textContent=new Date(e.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
     s.textContent=e.title;b.append(t,s);b.onclick=()=>edit(e);li.append(b);ul.append(li);
   }
