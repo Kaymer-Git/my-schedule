@@ -19,7 +19,8 @@ header>*{position:relative}
 .sky{position:absolute;top:2px;right:max(8px,calc(50vw - 328px));width:200px;height:96px}
 .hills{position:absolute;left:0;bottom:-1px;width:100%;height:90px}
 h1,h2,time{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700}
-h1{font-size:34px;line-height:1.05;margin:20px 0 24px}
+h1{font-size:34px;line-height:1.05;margin:20px 0 8px}
+#today{margin:0 0 20px;font-weight:500}
 form{display:grid;gap:10px}
 fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;margin:0;padding:0}
 label,legend{font-size:14px;font-weight:500}
@@ -50,6 +51,7 @@ li span{overflow-wrap:anywhere;color:var(--event);font-weight:600}
 <path style="fill:var(--h1)" d="M0 46C50 10 96 14 146 40S250 66 300 30s76-20 100-6v66H0z"/>
 <path style="fill:var(--h2)" d="M0 62c60-26 110-8 170 6s130-34 230-14v36H0z"/>
 <path style="fill:var(--bg)" d="M0 82c70-16 140-10 210-3s130 2 190-7v18H0z"/></svg><h1 id="head">My schedule</h1>
+<p id="today"></p>
 <form id="form" novalidate>
 <label class="wide" for="title">Event<input id="title" maxlength="200" required autocomplete="off" enterkeyhint="done"></label>
 <fieldset class="wide"><legend>Day</legend><select id="mon" aria-label="Month"></select><select id="dom" aria-label="Day of the month"></select><select id="yr" aria-label="Year"></select></fieldset>
@@ -106,6 +108,7 @@ function fill(box,rows){
   }
 }
 function draw(){
+  $('today').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   if(!loaded)return;
   const next=inOrder(items.filter(e=>!gone(e.at)));
   fill($('list'),next);
@@ -153,7 +156,7 @@ db={doc:path=>{const id=path.slice(7);return{
   set:async e=>put({...read(),[id]:e}),
   delete:async()=>{const all=read();delete all[id];put(all)}
 }}};
-reset();
+draw();reset();
 try{show()}catch(e){$('empty').textContent='This browser is blocking storage, so entries cannot be saved. Turn off private browsing and reopen this page.'}
 addEventListener('storage',e=>{if(e.key===KEY||e.key===null)show()});
 navigator.storage?.persist?.();
